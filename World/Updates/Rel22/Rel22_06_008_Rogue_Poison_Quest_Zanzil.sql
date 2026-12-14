@@ -29,7 +29,7 @@ BEGIN
     SET @cNewDescription = 'Rogue_Poison_Quest_Zanzil';
 
                         -- COMMENT is 150 Characters MAX
-    SET @cNewComment = 'Rogue poison quests: Hinott''s Assistance no longer reapplies Touch of Zanzil; Serge Hinott mixes the cure (emote states), from VMaNGOS';
+    SET @cNewComment = 'Rogue poison quests: 2479 and 2607 no longer reapply Touch of Zanzil; Serge Hinott mixes the cure (emote states), from VMaNGOS';
 
     -- Evaluate all settings
     SET @cCurResult := (SELECT `description` FROM `db_version` ORDER BY `version` DESC, `STRUCTURE` DESC, `CONTENT` DESC LIMIT 0,1);
@@ -43,14 +43,19 @@ BEGIN
         -- -- PLACE UPDATE SQL BELOW -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- --
         -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -
 
--- Horde rogue poison chain (quests 2478, 2479, 2480), brought in line with
--- VMaNGOS. Touch of Zanzil itself is fixed in the core (it must not act as
--- a stealth aura); these are the database halves.
+-- Rogue poison chains, Horde (quests 2478, 2479, 2480) and Alliance (2359,
+-- 2607), brought in line with VMaNGOS. Touch of Zanzil itself is fixed in
+-- the core (it must not act as a stealth aura); these are the database halves.
 
 -- Hinott's Assistance (2479): accepting it applied Touch of Zanzil (9991)
 -- again. The debuff comes from Gallywix's Lockbox in quest 2478, so the
 -- quest must not cast it, as in VMaNGOS.
 UPDATE `quest_template` SET `SrcSpell` = 0 WHERE `entry` = 2479 AND `SrcSpell` = 9991;
+
+-- The Touch of Zanzil (2607), the same on the Alliance side: the debuff
+-- comes from the Duskwood Chest in Klaven's Tower (quest 2359), so
+-- accepting 2607 from Mathias Shaw must not cast it again, as in VMaNGOS.
+UPDATE `quest_template` SET `SrcSpell` = 0 WHERE `entry` = 2607 AND `SrcSpell` = 9991;
 
 -- Hinott's Assistance (2480): Serge Hinott (2391) now mixes the cure at
 -- his workbenches (use and work emote states), says his line, walks back to
