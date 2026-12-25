@@ -220,6 +220,7 @@ UPDATE `command` SET `help_text` = REPLACE(`help_text`, '\r', '') WHERE `command
 UPDATE `command` SET `help_text` = REPLACE(`help_text`, 'exist_code', 'exit_code') WHERE `help_text` LIKE '%exist_code%';
 UPDATE `command` SET `help_text` = REPLACE(`help_text`, 'exist code', 'exit code') WHERE `help_text` LIKE '%exist code%';
 UPDATE `command` SET `help_text` = REPLACE(`help_text`, 'inventroy', 'inventory') WHERE `help_text` LIKE '%inventroy%';
+UPDATE `command` SET `help_text` = REPLACE(`help_text`, '#spel_id', '#spell_id') WHERE `command_text` = 'cooldown';
 UPDATE `command` SET `help_text` = REPLACE(`help_text`, 'parametr ', 'parameter ') WHERE `help_text` LIKE '%parametr %';
 UPDATE `command` SET `help_text` = REPLACE(`help_text`, 'inluding', 'including') WHERE `help_text` LIKE '%inluding%';
 UPDATE `command` SET `help_text` = REPLACE(`help_text`, 'Searchs ', 'Searches ') WHERE `help_text` LIKE '%Searchs %';
