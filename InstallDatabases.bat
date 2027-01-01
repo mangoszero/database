@@ -349,7 +349,7 @@ REM  than dropping the operator back at a closed window with no explanation.
 :ConnectionFailed
 set "retry=NO"
 call :ErrorBox "Could not connect to %svr% on port %port% as user '%user%'." "Check the host name, user name, password and port."
-if /i "%dbClientHome%"=="Tools" call :Box "" "  The bundled client in Tools is MySQL 5.0 and cannot log in to MySQL 8" "  with its default authentication.  Install a MySQL or MariaDB client," "  or set dbClientHome in InstallDatabasesPreset.bat." .
+if /i "%dbClientDisplay%"=="Tools\mysql.exe" call :Box "" "  The bundled client in Tools is MySQL 5.0 and cannot log in to MySQL 8" "  with its default authentication.  Install a MySQL or MariaDB client," "  or set dbClientHome in InstallDatabasesPreset.bat." .
 set /a connectAsk+=1
 if /i "%skipConnection%"=="YES" goto :ConnectionGiveUp
 if %connectAsk% GEQ 3 goto :ConnectionGiveUp
@@ -360,6 +360,7 @@ if /i not "%answer%"=="Y" goto :ConnectionGiveUp
 set "retry=YES"
 set "dbClientConnectionOptions="
 set "dbClientConnectionString="
+set dbClientDisplay=%dbClient:"=%
 exit /b 0
 :ConnectionGiveUp
 set /a sqlErrors+=1
@@ -630,6 +631,7 @@ if not defined dbClientHome set "dbClientHome=Tools"
 if not defined dbClientName set "dbClientName=mysql.exe"
 if not defined dbClient     set dbClient="%dbClientHome%\%dbClientName%"
 set dbClientDisplay=%dbClient:"=%
+if defined dbClientConnectionString set "dbClientDisplay=from dbClientConnectionString"
 
 if not defined svr     set "svr=localhost"
 if not defined newuser set "newuser=mangos"
@@ -713,13 +715,31 @@ if defined found call :UseClient
 exit /b 0
 
 REM  :FindClientIn <root> <folderPattern> <exeName>
-REM  The folders are visited in name order, so the newest version wins.
+REM  The newest version wins.
 :FindClientIn
 if defined dbClientHome exit /b 0
 if "%~1"=="" exit /b 0
 set "found="
-for /d %%D in ("%~1\%~2") do if exist "%%~D\bin\%~3" set "found=%%~D\bin\%~3"
+set "newest=-1"
+for /d %%D in ("%~1\%~2") do if exist "%%~D\bin\%~3" call :KeepNewest "%%~D" "%~3"
 if defined found call :UseClient
+exit /b 0
+
+REM  :KeepNewest <folder> <exeName>
+REM  Compares the versions as numbers: by name, 8.0 comes after 26.7 and 10.5
+REM  after 10.11.
+:KeepNewest
+set "folderVersion=%~nx1"
+set "folderVersion=%folderVersion:MySQL Server =%"
+set "folderVersion=%folderVersion:MariaDB =%"
+set "rank=0"
+for /f "tokens=1,2 delims=. " %%A in ("%folderVersion%") do (
+    set /a "rank=%%A*1000" 2>nul
+    if not "%%B"=="" set /a "rank+=%%B" 2>nul
+)
+if %rank% LEQ %newest% exit /b 0
+set "newest=%rank%"
+set "found=%~1\bin\%~2"
 exit /b 0
 
 REM  :UseClient   split the full path in %found% into dbClientHome/dbClientName
