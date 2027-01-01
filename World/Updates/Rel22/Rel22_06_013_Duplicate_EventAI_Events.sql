@@ -29,7 +29,7 @@ BEGIN
     SET @cNewDescription = 'Duplicate_EventAI_Events';
 
                         -- COMMENT is 150 Characters MAX
-    SET @cNewComment = 'Remove the duplicate events of Lava Spawn (split into three instead of two) and Ravaged Cadaver (two Broken Cadavers instead of one)';
+    SET @cNewComment = 'Remove the duplicate events of Lava Spawn, Ravaged Cadaver, Ancient Core Hound and six Undercity NPCs';
 
     -- Evaluate all settings
     SET @cCurResult := (SELECT `description` FROM `db_version` ORDER BY `version` DESC, `STRUCTURE` DESC, `CONTENT` DESC LIMIT 0,1);
@@ -52,6 +52,15 @@ DELETE FROM `creature_ai_scripts` WHERE `id` = 1226504 AND `creature_id` = 12265
 -- 16324 and text -1054) is there twice, as 1038102 and 1038103. Both run,
 -- so two Broken Cadavers rise instead of one. Keep 1038102.
 DELETE FROM `creature_ai_scripts` WHERE `id` = 1038103 AND `creature_id` = 10381;
+
+-- Ancient Core Hound (11673): its Lava Breath (19272) timer is there twice,
+-- as 1167304 and 1167326. Both run, so it casts Lava Breath about twice as
+-- often. Keep 1167304.
+DELETE FROM `creature_ai_scripts` WHERE `id` = 1167326 AND `creature_id` = 11673;
+
+-- Six Undercity NPCs (5655 - 5660): their random emote timer is there twice,
+-- so they emote twice as often. Keep the first row of each.
+DELETE FROM `creature_ai_scripts` WHERE `id` IN (565502, 565602, 565702, 565802, 565902, 566002) AND `creature_id` BETWEEN 5655 AND 5660;
 
         -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -
         -- -- PLACE UPDATE SQL ABOVE -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- --
