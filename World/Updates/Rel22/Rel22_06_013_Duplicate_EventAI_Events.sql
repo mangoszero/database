@@ -26,10 +26,10 @@ BEGIN
     SET @cNewStructure = '06';
     SET @cNewContent = '013';
                             -- DESCRIPTION IS 30 Characters MAX
-    SET @cNewDescription = 'Lava_Spawn_Duplicate_Event';
+    SET @cNewDescription = 'Duplicate_EventAI_Events';
 
                         -- COMMENT is 150 Characters MAX
-    SET @cNewComment = 'Remove the duplicate summon event of Lava Spawn, which made one Lava Spawn split into three instead of two';
+    SET @cNewComment = 'Remove the duplicate events of Lava Spawn (split into three instead of two) and Ravaged Cadaver (two Broken Cadavers instead of one)';
 
     -- Evaluate all settings
     SET @cCurResult := (SELECT `description` FROM `db_version` ORDER BY `version` DESC, `STRUCTURE` DESC, `CONTENT` DESC LIMIT 0,1);
@@ -47,6 +47,11 @@ BEGIN
 -- is there twice, as 1226503 and 1226504. Both run, so one Lava Spawn
 -- becomes three new ones instead of two. Keep 1226503.
 DELETE FROM `creature_ai_scripts` WHERE `id` = 1226504 AND `creature_id` = 12265;
+
+-- Ravaged Cadaver (10381): its death event (type 6, Summon Broken Cadaver
+-- 16324 and text -1054) is there twice, as 1038102 and 1038103. Both run,
+-- so two Broken Cadavers rise instead of one. Keep 1038102.
+DELETE FROM `creature_ai_scripts` WHERE `id` = 1038103 AND `creature_id` = 10381;
 
         -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -
         -- -- PLACE UPDATE SQL ABOVE -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- --
